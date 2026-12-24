@@ -1,0 +1,42 @@
+# Build / Dependencies
+target/
+build/
+dist/
+node_modules/
+.angular/
+.mvn/wrapper/maven-wrapper.jar
+
+# IDEs
+.idea/
+*.iml
+*.iws
+*.ipr
+.vscode/
+.classpath
+.factorypath
+.project
+.settings/
+.springBeans
+.sts4-cache
+HELP.md
+
+# Secrets & local config
+.env
+.env.*
+!.env.example
+**/application-local.properties
+**/application-secret.properties
+
+# Logs & OS
+*.log
+.DS_Store
+Thumbs.db
+
+# Material local del curso (no subir al repositorio)
+/data-privadas/
+/sem2/
+/sprint1/
+/*.docx
+/*.pdf
+/*.zip
+/*.rar
