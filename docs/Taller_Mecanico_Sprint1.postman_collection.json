@@ -1,0 +1,346 @@
+{
+  "info": {
+    "name": "Taller Mecanico - Sprint 1 (Grupo 6)",
+    "description": "Coleccion con los 22 endpoints del Sprint 1 y pruebas de seguridad 401/403.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    { "key": "baseUrl", "value": "http://localhost:8080" },
+    { "key": "token", "value": "" },
+    { "key": "tokenRecepcion", "value": "" },
+    { "key": "tokenMecanico", "value": "" }
+  ],
+  "auth": {
+    "type": "bearer",
+    "bearer": [
+      { "key": "token", "value": "{{token}}", "type": "string" }
+    ]
+  },
+  "item": [
+    {
+      "name": "1. Seguridad",
+      "item": [
+        {
+          "name": "Login Administrador (200)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "if (pm.response.code === 200) {",
+                  "  pm.collectionVariables.set('token', pm.response.json().token);",
+                  "}"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "auth": { "type": "noauth" },
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"correo\": \"admin@taller.test\",\n  \"password\": \"Taller2026*\"\n}"
+            },
+            "url": "{{baseUrl}}/api/auth/login"
+          }
+        },
+        {
+          "name": "Login Recepcionista (200)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "if (pm.response.code === 200) {",
+                  "  pm.collectionVariables.set('tokenRecepcion', pm.response.json().token);",
+                  "}"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "auth": { "type": "noauth" },
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"correo\": \"recepcion@taller.test\",\n  \"password\": \"Taller2026*\"\n}"
+            },
+            "url": "{{baseUrl}}/api/auth/login"
+          }
+        },
+        {
+          "name": "Login Mecanico (200)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "if (pm.response.code === 200) {",
+                  "  pm.collectionVariables.set('tokenMecanico', pm.response.json().token);",
+                  "}"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "auth": { "type": "noauth" },
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"correo\": \"mecanico@taller.test\",\n  \"password\": \"Taller2026*\"\n}"
+            },
+            "url": "{{baseUrl}}/api/auth/login"
+          }
+        },
+        {
+          "name": "Usuario actual (200)",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/auth/me"
+          }
+        },
+        {
+          "name": "Prueba 401 - Sin token",
+          "request": {
+            "auth": { "type": "noauth" },
+            "method": "GET",
+            "url": "{{baseUrl}}/api/clientes"
+          }
+        },
+        {
+          "name": "Prueba 403 - Mecanico en clientes",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [{ "key": "token", "value": "{{tokenMecanico}}", "type": "string" }]
+            },
+            "method": "GET",
+            "url": "{{baseUrl}}/api/clientes"
+          }
+        },
+        {
+          "name": "Prueba 403 - Recepcionista creando repuesto",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [{ "key": "token", "value": "{{tokenRecepcion}}", "type": "string" }]
+            },
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"codigo\": \"REP-999\",\n  \"nombre\": \"Filtro prueba\",\n  \"categoria\": \"Filtros\",\n  \"stock\": 5,\n  \"stockMinimo\": 2,\n  \"precioVenta\": 35.00\n}"
+            },
+            "url": "{{baseUrl}}/api/repuestos"
+          }
+        }
+      ]
+    },
+    {
+      "name": "2. Clientes",
+      "item": [
+        {
+          "name": "Listar clientes",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/clientes?buscar=&page=0&size=10"
+          }
+        },
+        {
+          "name": "Ver cliente",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/clientes/1"
+          }
+        },
+        {
+          "name": "Crear cliente",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"tipoDocumento\": \"DNI\",\n  \"numeroDocumento\": \"12345678\",\n  \"nombres\": \"Juan Perez\",\n  \"telefono\": \"987654321\",\n  \"correo\": \"juan@correo.test\",\n  \"direccion\": \"Av. Ejercito 123\"\n}"
+            },
+            "url": "{{baseUrl}}/api/clientes"
+          }
+        },
+        {
+          "name": "Editar cliente",
+          "request": {
+            "method": "PUT",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"tipoDocumento\": \"DNI\",\n  \"numeroDocumento\": \"12345678\",\n  \"nombres\": \"Juan Perez Gomez\",\n  \"telefono\": \"987654321\",\n  \"correo\": \"juan@correo.test\",\n  \"direccion\": \"Av. Ejercito 456\"\n}"
+            },
+            "url": "{{baseUrl}}/api/clientes/1"
+          }
+        },
+        {
+          "name": "Vehiculos del cliente",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/clientes/1/vehiculos"
+          }
+        },
+        {
+          "name": "Eliminar cliente",
+          "request": {
+            "method": "DELETE",
+            "url": "{{baseUrl}}/api/clientes/1"
+          }
+        }
+      ]
+    },
+    {
+      "name": "3. Vehiculos",
+      "item": [
+        {
+          "name": "Buscar vehiculos",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/vehiculos?placa=&page=0&size=10"
+          }
+        },
+        {
+          "name": "Ver vehiculo",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/vehiculos/1"
+          }
+        },
+        {
+          "name": "Crear vehiculo",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"clienteId\": 1,\n  \"placa\": \"ABC-123\",\n  \"marca\": \"Toyota\",\n  \"modelo\": \"Hilux\",\n  \"anio\": 2022,\n  \"color\": \"Blanco\",\n  \"combustible\": \"Diesel\"\n}"
+            },
+            "url": "{{baseUrl}}/api/vehiculos"
+          }
+        },
+        {
+          "name": "Editar vehiculo",
+          "request": {
+            "method": "PUT",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"clienteId\": 1,\n  \"placa\": \"ABC-123\",\n  \"marca\": \"Toyota\",\n  \"modelo\": \"Hilux\",\n  \"anio\": 2023,\n  \"color\": \"Gris\",\n  \"combustible\": \"Diesel\"\n}"
+            },
+            "url": "{{baseUrl}}/api/vehiculos/1"
+          }
+        },
+        {
+          "name": "Eliminar vehiculo",
+          "request": {
+            "method": "DELETE",
+            "url": "{{baseUrl}}/api/vehiculos/1"
+          }
+        }
+      ]
+    },
+    {
+      "name": "4. Repuestos",
+      "item": [
+        {
+          "name": "Listar repuestos",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/repuestos?buscar=&categoria=&stockBajo=false&page=0&size=10"
+          }
+        },
+        {
+          "name": "Ver repuesto",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/repuestos/1"
+          }
+        },
+        {
+          "name": "Crear repuesto",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"codigo\": \"REP-001\",\n  \"nombre\": \"Pastillas de freno\",\n  \"categoria\": \"Frenos\",\n  \"stock\": 3,\n  \"stockMinimo\": 5,\n  \"precioVenta\": 85.00\n}"
+            },
+            "url": "{{baseUrl}}/api/repuestos"
+          }
+        },
+        {
+          "name": "Editar repuesto",
+          "request": {
+            "method": "PUT",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"codigo\": \"REP-001\",\n  \"nombre\": \"Pastillas de freno delanteras\",\n  \"categoria\": \"Frenos\",\n  \"stock\": 10,\n  \"stockMinimo\": 5,\n  \"precioVenta\": 90.00\n}"
+            },
+            "url": "{{baseUrl}}/api/repuestos/1"
+          }
+        },
+        {
+          "name": "Desactivar repuesto",
+          "request": {
+            "method": "DELETE",
+            "url": "{{baseUrl}}/api/repuestos/1"
+          }
+        }
+      ]
+    },
+    {
+      "name": "5. Servicios",
+      "item": [
+        {
+          "name": "Listar servicios",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/servicios?buscar="
+          }
+        },
+        {
+          "name": "Crear servicio",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nombre\": \"Cambio de aceite\",\n  \"descripcion\": \"Cambio de aceite y filtro\",\n  \"precioBase\": 120.00\n}"
+            },
+            "url": "{{baseUrl}}/api/servicios"
+          }
+        },
+        {
+          "name": "Editar servicio",
+          "request": {
+            "method": "PUT",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nombre\": \"Cambio de aceite sintetico\",\n  \"descripcion\": \"Cambio de aceite sintetico y filtro\",\n  \"precioBase\": 150.00\n}"
+            },
+            "url": "{{baseUrl}}/api/servicios/1"
+          }
+        },
+        {
+          "name": "Desactivar servicio",
+          "request": {
+            "method": "DELETE",
+            "url": "{{baseUrl}}/api/servicios/1"
+          }
+        }
+      ]
+    }
+  ]
+}
